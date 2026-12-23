@@ -129,7 +129,7 @@ def build(root=ROOT,preview=None):
  # Explicit file manifest ensures stale unpublishing removes only generated article files within known directories.
  manifest=root/'insights/.generated.json'
  if manifest.exists():
-  old=json.loads(manifest.read_text())
+  old=json.loads(manifest.read_text(encoding='utf-8'))
   for file in old:
    if re.fullmatch(r'insights/[a-z0-9]+(?:-[a-z0-9]+)*/index\.html',file) and file not in outputs:
     target=root/file
@@ -156,7 +156,7 @@ def main():
    source=ROOT/rel
    if source.is_dir():shutil.copytree(source,out/rel)
    else:shutil.copyfile(source,out/rel)
-  (out/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
+  (out/'robots.txt').write_text('User-agent: *\nDisallow: /\n',encoding='utf-8')
   build(out,opt.preview)
   print('Isolated noindex draft preview:',out)
  else: print(f'Built {len(build())} approved articles, 3 service pages, feed and sitemap.')

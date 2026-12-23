@@ -12,13 +12,13 @@ class TestBuild(unittest.TestCase):
   self.patch=patch.object(b,'ROOT',self.root);self.patch.start()
  def tearDown(self):self.patch.stop();self.temp.cleanup()
  def put(self,obj,name=None):
-  p=self.root/'content/published'/(name or obj['slug']+'.json');p.write_text(json.dumps(obj));return p
+  p=self.root/'content/published'/(name or obj['slug']+'.json');p.write_text(json.dumps(obj),encoding='utf-8');return p
  def test_empty(self):
-  b.build(self.root);self.assertIn('noindex, nofollow',(self.root/'insights/index.html').read_text());self.assertNotIn('/insights/',(self.root/'sitemap.xml').read_text());self.assertNotIn('404.html',(self.root/'sitemap.xml').read_text());self.assertEqual(len(ET.parse(self.root/'sitemap.xml').getroot()),4)
+  b.build(self.root);self.assertIn('noindex, nofollow',(self.root/'insights/index.html').read_text(encoding='utf-8'));self.assertNotIn('/insights/',(self.root/'sitemap.xml').read_text(encoding='utf-8'));self.assertNotIn('404.html',(self.root/'sitemap.xml').read_text(encoding='utf-8'));self.assertEqual(len(ET.parse(self.root/'sitemap.xml').getroot()),4)
  def test_public_and_rss(self):
-  self.put(sample());b.build(self.root);a=(self.root/'insights/fixture-note/index.html').read_text();self.assertIn('BlogPosting',a);self.assertIn('index, follow',a);self.assertIn('datePublished',a);self.assertIn('href="#section-1"',a);self.assertIn('/insights/fixture-note/',(self.root/'index.html').read_text());self.assertIn('/insights/fixture-note/',(self.root/'sitemap.xml').read_text());self.assertEqual(len(ET.parse(self.root/'feed.xml').findall('channel/item')),1)
+  self.put(sample());b.build(self.root);a=(self.root/'insights/fixture-note/index.html').read_text(encoding='utf-8');self.assertIn('BlogPosting',a);self.assertIn('index, follow',a);self.assertIn('datePublished',a);self.assertIn('href="#section-1"',a);self.assertIn('/insights/fixture-note/',(self.root/'index.html').read_text(encoding='utf-8'));self.assertIn('/insights/fixture-note/',(self.root/'sitemap.xml').read_text(encoding='utf-8'));self.assertEqual(len(ET.parse(self.root/'feed.xml').findall('channel/item')),1)
  def test_unpublish(self):
-  p=self.put(sample());b.build(self.root);p.unlink();b.build(self.root);self.assertFalse((self.root/'insights/fixture-note/index.html').exists());self.assertNotIn('fixture-note',(self.root/'index.html').read_text())
+  p=self.put(sample());b.build(self.root);p.unlink();b.build(self.root);self.assertFalse((self.root/'insights/fixture-note/index.html').exists());self.assertNotIn('fixture-note',(self.root/'index.html').read_text(encoding='utf-8'))
  def test_duplicate(self):
   self.put(sample());self.put(sample(),'duplicate.json')
   with self.assertRaises(ValueError):b.build(self.root)
@@ -27,10 +27,10 @@ class TestBuild(unittest.TestCase):
   with self.assertRaises(ValueError):b.build(self.root)
   self.assertFalse((self.root/'insights/index.html').exists())
  def test_preview_isolation(self):
-  f=self.root/'draft.json';f.write_text(json.dumps(sample(status='draft')));p=self.root/'preview';b.build(p,f)
-  self.assertIn('noindex, nofollow',(p/'insights/fixture-note/index.html').read_text());self.assertEqual(len(ET.parse(p/'feed.xml').findall('channel/item')),0);self.assertNotIn('fixture-note',(p/'sitemap.xml').read_text());self.assertFalse((self.root/'insights').exists())
+  f=self.root/'draft.json';f.write_text(json.dumps(sample(status='draft')),encoding='utf-8');p=self.root/'preview';b.build(p,f)
+  self.assertIn('noindex, nofollow',(p/'insights/fixture-note/index.html').read_text(encoding='utf-8'));self.assertEqual(len(ET.parse(p/'feed.xml').findall('channel/item')),0);self.assertNotIn('fixture-note',(p/'sitemap.xml').read_text(encoding='utf-8'));self.assertFalse((self.root/'insights').exists())
  def test_script_escaping(self):
-  p=sample();p['title']='<script>alert(1)</script>';self.put(p);b.build(self.root);a=(self.root/'insights/fixture-note/index.html').read_text();self.assertNotIn('<script>alert(1)</script>',a);self.assertIn('&lt;script&gt;',a);self.assertIn('\\u003cscript',a)
+  p=sample();p['title']='<script>alert(1)</script>';self.put(p);b.build(self.root);a=(self.root/'insights/fixture-note/index.html').read_text(encoding='utf-8');self.assertNotIn('<script>alert(1)</script>',a);self.assertIn('&lt;script&gt;',a);self.assertIn('\\u003cscript',a)
  def test_unsafe_source(self):
   p=sample();p['sources'][0]['url']='javascript:alert(1)';self.put(p)
   with self.assertRaises(ValueError):b.build(self.root)
@@ -43,7 +43,7 @@ class TestBuild(unittest.TestCase):
  def test_idempotent(self):
   self.put(sample());b.build(self.root);files={p.relative_to(self.root):p.read_bytes() for p in self.root.rglob('*') if p.is_file()};b.build(self.root);self.assertEqual(files,{p.relative_to(self.root):p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
  def test_related_unique_and_order(self):
-  self.put(sample('note-1'));self.put(sample('note-2','College planning'));self.put(sample('note-3'));b.build(self.root);a=(self.root/'insights/note-1/index.html').read_text();self.assertIn('Related insights',a);self.assertIn('/insights/note-3/',a)
+  self.put(sample('note-1'));self.put(sample('note-2','College planning'));self.put(sample('note-3'));b.build(self.root);a=(self.root/'insights/note-1/index.html').read_text(encoding='utf-8');self.assertIn('Related insights',a);self.assertIn('/insights/note-3/',a)
  def test_future_date(self):
   p=sample();p['date']=p['updated']='2099-01-01';self.put(p)
   with self.assertRaises(ValueError):b.build(self.root)

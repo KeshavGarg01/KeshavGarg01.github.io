@@ -19,13 +19,13 @@ def test():
    src=ROOT/name
    if src.is_dir():shutil.copytree(src,preview/name)
    else:shutil.copyfile(src,preview/name)
-  (fixture/'content/published/fixture-2.json').write_text(json.dumps(sample('fixture-2','College planning')))
-  draft=fixture/'draft.json';draft.write_text(json.dumps(sample('fixture-1','Career exploration','draft')))
+  (fixture/'content/published/fixture-2.json').write_text(json.dumps(sample('fixture-2','College planning')),encoding='utf-8')
+  draft=fixture/'draft.json';draft.write_text(json.dumps(sample('fixture-1','Career exploration','draft')),encoding='utf-8')
   with patch.object(b,'ROOT',fixture):b.build(preview,draft)
   browser=pw.chromium.launch(executable_path=os.environ.get('CM_CHROMIUM') or None,headless=True,args=['--no-sandbox'])
   with serve(ROOT) as origin,serve(preview) as pre:
    expected=['/','/insights/','/stream-selection-after-class-10/','/career-counselling-for-students/','/college-and-career-planning/']
-   for width,height in [(320,720),(390,844),(1280,900)]:
+   for width,height in [(320,720),(390,844),(768,1024),(1280,900)]:
     context=browser.new_context(viewport={'width':width,'height':height},reduced_motion='reduce')
     context.route('**/*',lambda route: route.continue_() if route.request.url.startswith((origin,pre)) else route.abort())
     page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
