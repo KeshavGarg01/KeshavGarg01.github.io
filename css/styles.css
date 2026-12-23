@@ -1892,3 +1892,8 @@ footer {
     }
   }
 }
+/* Keep the portrait badge and testimonial cards within narrow mobile viewports. */
+@media (max-width: 480px) {
+  .about-badge { right: 0; max-width: 100%; }
+  .testi-bubble { min-width: min(300px, 100%); max-width: min(320px, 100%); }
+}

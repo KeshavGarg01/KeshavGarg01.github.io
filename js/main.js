@@ -17,23 +17,6 @@ window.addEventListener('scroll', () => {
   stickyCta.classList.toggle('visible', window.scrollY > 400);
 });
 
-/* ─── TYPEWRITER ─── */
-const words = ['future.', 'strengths.', 'career path.', 'passions.', 'potential.'];
-let wi = 0, ci = 0, deleting = false;
-const tw = document.getElementById('typewriter');
-function type() {
-  const word = words[wi];
-  if (!deleting) {
-    tw.textContent = word.slice(0, ++ci);
-    if (ci === word.length) { deleting = true; setTimeout(type, 1800); return; }
-  } else {
-    tw.textContent = word.slice(0, --ci);
-    if (ci === 0) { deleting = false; wi = (wi + 1) % words.length; }
-  }
-  setTimeout(type, deleting ? 60 : 110);
-}
-setTimeout(type, 1400);
-
 /* ─── SCROLL REVEAL ─── */
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
@@ -102,28 +85,6 @@ function setAudience(type) {
     content.classList.add('visible');
   }, 200);
 }
-
-/* ─── SERVICES DATA ─── */
-const servicesData = [
-  { icon: '🧭', title: 'Career Clarity & Direction', desc: 'Helping students identify career paths aligned with their strengths, personality, and future opportunities.', tag: 'Core Service' },
-  { icon: '📋', title: 'Future-Ready Career Planning', desc: 'Exploring emerging careers, AI impact, degree pathways, and market realities. ', tag: 'Class 9–12' },
-  { icon: '🔬', title: 'Scientific Career Assessment', desc: 'MBTI, RIASEC, Multiple Intelligence, EQ and Learning Style — interpreted by a certified professional, not a machine.', tag: 'Science-backed' },
-  { icon: '🌱', title: 'Parent Decision Support', desc: 'Helping parents make informed decisions without conflict, confusion, or unnecessary pressure.', tag: 'Class 9–12' },
-  { icon: '🎓', title: 'Stream Selection Confidence', desc: 'The Class 10 decision decoded. Science, Commerce, Arts, Vocational — mapped to the student\'s actual strengths and goals.', tag: 'Class 9–10' },
-  { icon: '🗺️', title: 'College & Entrance Roadmap', desc: 'Which colleges to target, which entrances to prepare for, and a timeline that doesn\'t leave everything to the last minute.', tag: 'Class 11–12' },
-];
-
-const sg = document.getElementById('services-grid');
-servicesData.forEach((s, i) => {
-  sg.innerHTML += `
-      <div class="service-card reveal reveal-delay-${(i % 3) + 1}">
-        <div class="service-icon">${s.icon}</div>
-        <div class="service-title">${s.title}</div>
-        <div class="service-desc">${s.desc}</div>
-        <span class="service-tag">${s.tag}</span>
-      </div>`;
-});
-document.querySelectorAll('.service-card.reveal').forEach(el => revealObserver.observe(el));
 
 /* ─── TESTIMONIALS ─── */
 const testiData = [
